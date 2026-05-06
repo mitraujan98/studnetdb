@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Student DB</title>
+  </head>
+  <body>
+    <h1>Student Database</h1>
+
+    <h2>Add Student</h2>
+    <form id="studentForm">
+      RegNo: <input type="number" id="regno" required /><br />
+      Mark: <input type="number" id="mark" required /><br />
+      Result: <input type="text" id="result" required /><br />
+      <button type="submit">Add Student</button>
+    </form>
+
+    <h2>All Students</h2>
+    <button onclick="fetchStudents()">Load Students</button>
+    <ul id="studentList"></ul>
+
+    <script>
+      // Handle form submission
+      document
+        .getElementById("studentForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const regno = document.getElementById("regno").value;
+          const mark = document.getElementById("mark").value;
+          const result = document.getElementById("result").value;
+
+          await fetch("/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ regno, mark, result }),
+          });
+
+          alert("Student added!");
+        });
+
+      // Fetch students
+      async function fetchStudents() {
+        const res = await fetch("/students");
+        const students = await res.json();
+        const list = document.getElementById("studentList");
+        list.innerHTML = "";
+        students.forEach((s) => {
+          const li = document.createElement("li");
+          li.textContent = `RegNo: ${s.regno}, Mark: ${s.mark}, Result: ${s.result}`;
+          list.appendChild(li);
+        });
+      }
+    </script>
+  </body>
+</html>
